@@ -1,0 +1,198 @@
+# Lab Experiment Specification
+
+## Overview
+
+LOBX supports two authentication modes for experiments:
+
+| Mode | Use case | Link format |
+|------|----------|-------------|
+| **Lab** | In-person experiments (e.g., Udine) | `london-trader.web.app?LAB=T1_P1` |
+| **Prolific** | Online recruitment | `london-trader.web.app?PROLIFIC_PID=xxx&STUDY_ID=yyy&SESSION_ID=zzz&TREATMENT=0` |
+
+## Lab Session Flow
+
+```mermaid
+sequenceDiagram
+    participant E as Experimenter
+    participant P1 as Participant 1
+    participant P2 as Participant 2
+    participant Platform as LOBX Platform
+    participant Log as Log Files
+
+    Note over E: Before the session
+    E->>Platform: Configure treatments.yaml + admin settings
+
+    Note over E: In the lab room
+    E->>P1: "Open london-trader.web.app?LAB=T1_P1"
+    E->>P2: "Open london-trader.web.app?LAB=T1_P2"
+
+    P1->>Platform: GET ?LAB=T1_P1
+    Platform->>Platform: Parse T1 = treatment 0, P1 = participant 1
+    Platform->>P1: Login OK, join waiting room T0_M0
+
+    P2->>Platform: GET ?LAB=T1_P2
+    Platform->>Platform: Parse T1 = treatment 0, P2 = participant 2
+    Platform->>P2: Login OK, join waiting room T0_M0
+
+    Note over Platform: All participants ready
+    Platform->>Platform: Start market
+    Platform->>Log: T0_M0_1775749397.log
+    Platform->>Log: parameter_history.json (participants, treatment, params)
+
+    Note over E: Next session or next day
+    E->>Platform: Reset Experiment
+    E->>P1: Same link: ?LAB=T1_P1
+    Platform->>Log: T0_M0_1775753000.log (different timestamp)
+```
+
+The experimenter controls assignment. The platform only parses the link and records data. No token generation, no link management, no state to get out of sync.
+
+## Link Format
+
+### Lab links
+
+```
+?LAB=T{treatment}_P{participant}
+```
+
+- `T1` = first treatment, `T2` = second treatment (1-indexed)
+- `P1` = first participant in that treatment group, `P2` = second, etc.
+- Links are **reusable entry points**, not unique identifiers. The same link can be used across experiment sessions (e.g., morning and afternoon runs).
+- **Uniqueness is guaranteed server-side** via timestamps in log files and `parameter_history.json` records.
+
+Example: 4 participants across 2 treatments
+```
+T1_P1, T1_P2   (treatment 1)
+T2_P1, T2_P2   (treatment 2)
+```
+
+Links are constructed directly by the experimenter. No platform-side generation is needed. In a lab setting, the experimenter distributes links to participants in person (e.g., printed on paper, written on a whiteboard, or shared verbally). The format `T{n}_P{n}` is parsed server-side on login.
+
+### Prolific links
+
+```
+?PROLIFIC_PID=xxx&STUDY_ID=yyy&SESSION_ID=zzz&TREATMENT=0
+```
+
+- `PROLIFIC_PID` is assigned by Prolific and serves as the unique participant identifier.
+- `TREATMENT` (optional) assigns a treatment group (0-indexed).
+
+## Treatment Configuration
+
+Treatments are defined in `back/config/treatments.yaml`:
+
+```yaml
+treatments:
+- name: Low
+  informed_trade_intensity: 0.36
+- name: High
+  informed_trade_intensity: 0.69
+```
+
+Mapping: `T1` in links to index 0 to `Low`, `T2` to index 1 to `High`.
+
+Admin panel settings (trading duration, number of markets, etc.) are applied as base parameters. Treatment-specific overrides from `treatments.yaml` are merged on top at market start.
+
+## Log File Naming
+
+### Lab mode
+
+```
+T{treatment_group}_M{market_index}_{unix_timestamp}.log
+```
+
+| Component | Description | Example |
+|-----------|-------------|---------|
+| `T{n}` | Treatment group (0-indexed) | `T0` = first treatment (Low) |
+| `M{n}` | Market index within sequence | `M0` = first market |
+| `{unix_timestamp}` | Epoch seconds at market start | `1775749397` |
+
+Example: `T0_M0_1775749397.log`. first treatment, first market, started at 2026-04-09 16:43:17.
+
+### Prolific mode
+
+```
+SESSION_{timestamp}_{uuid}_PROLIFIC_{pid}_MARKET_{index}.log
+```
+
+Example: `SESSION_1775749181_7a4952bc_PROLIFIC_test123_MARKET_0.log`
+
+### Design note
+
+The **timestamp in the log file name** is the primary uniqueness mechanism. Two experiment runs on different days will produce different timestamps even if the same lab links (`T1_P1`) are reused. This is intentional. links are stable entry points; logs are unique records.
+
+## Data Traceability
+
+### parameter_history.json
+
+Located at `back/logs/parameters/parameter_history.json`. Every market start is recorded:
+
+```json
+{
+  "2026-04-09T16:43:17.084684": {
+    "source": "market_start",
+    "market_id": "T1_M0_1775749397",
+    "session_id": "T1_M0",
+    "participants": ["LAB_T2_P1"],
+    "treatment_name": "Low",
+    "treatment_index": 0,
+    "parameters": { ... }
+  }
+}
+```
+
+| Field | Description |
+|-------|-------------|
+| `market_id` | Matches log file name (without `.log`) |
+| `session_id` | Groups markets in the same sequence |
+| `participants` | List of usernames in this market |
+| `treatment_name` | Human-readable treatment name from `treatments.yaml` |
+| `treatment_index` | 0-based treatment index |
+| `parameters` | Full parameter snapshot used for this market |
+
+### Traceability chain
+
+```
+Link (?LAB=T1_P1)
+  to username: LAB_T1_P1
+    to log file: T0_M0_{timestamp}.log
+      to parameter_history.json: market_id, participants, treatment_name
+```
+
+To reconstruct which participant was in which market with which treatment:
+
+```bash
+# Find all markets for a participant
+python3 -c "
+import json
+with open('back/logs/parameters/parameter_history.json') as f:
+    data = json.load(f)
+for ts, e in data.items():
+    if e.get('source') == 'market_start' and 'LAB_T1_P1' in e.get('participants', []):
+        print(f'{e[\"market_id\"]}  treatment={e.get(\"treatment_name\")}')
+"
+```
+
+## Admin Workflow
+
+### Lab mode
+1. Configure treatments in `back/config/treatments.yaml`
+2. Set base parameters via admin panel (trading duration, number of markets, etc.)
+3. Experimenter assigns links to participants in person. the platform does not manage link distribution
+4. Participants open `london-trader.web.app?LAB=T{treatment}_P{participant}` to consent to onboarding to trading
+5. After experiment: download logs + `parameter_history.json` via admin panel
+
+### Prolific mode
+1. Same setup as above (steps 1-2)
+2. Configure study on Prolific with the base URL + query parameters
+3. Prolific handles participant assignment and distribution
+
+## Experiment Reset
+
+Between experiment runs (e.g., morning vs afternoon session), use the admin panel "Reset Experiment" button. This clears:
+- Active markets and waiting rooms
+- User session state and market counts
+
+It does **not** clear:
+- Log files (they accumulate with unique timestamps)
+- `parameter_history.json` (append-only)
