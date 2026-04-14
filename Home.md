@@ -214,3 +214,7 @@ The hard coded 2 can be changed to another value.
 # Parameters Defaults ??to be discussed??
 Parameters default values as they appear in the Admin Dashboard are defined in /back/core/data_models.py
 The parameters used in a specific experiment are saved in /data/experiment_logs_20260401/parameters/base_settings.json ??this requires some clarification: who created the directory etc??
+
+
+# Platform Instructions
+??This will be placed in a markup file—Alessio doing it??
