@@ -196,3 +196,16 @@ Between experiment runs (e.g., morning vs afternoon session), use the admin pane
 It does **not** clear:
 - Log files (they accumulate with unique timestamps)
 - `parameter_history.json` (append-only)
+
+
+
+#PnL Calculation
+The function for the PnL calculation is in main/back/utils/logfiles_analysis.py 
+
+It computes realized PnL from closed trades as:
+sum(prices_sell) - sum(prices_buy)
+Then it marks any unmatched position to the latest market with a liquidity adjustment:
+num_buy == num_sell: fully flat, no extra adjustment.
+num_buy > num_sell: net long leftover units, so it assumes closing them by selling at the last best bid minus 2.
+num_sell > num_buy: net short leftover units, so it assumes closing them by buying at the last best ask plus 2.
+The hard coded 2 can be changed to another value. 
