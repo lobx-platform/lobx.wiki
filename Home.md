@@ -199,7 +199,7 @@ It does **not** clear:
 
 
 
-#PnL Calculation
+# PnL Calculation
 The function for the PnL calculation is in main/back/utils/logfiles_analysis.py 
 
 It computes realized PnL from closed trades as:
