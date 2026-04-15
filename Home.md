@@ -91,7 +91,23 @@ treatments:
 
 Mapping: `T1` in links to index 0 to `Low`, `T2` to index 1 to `High`.
 
-Admin panel settings (trading duration, number of markets, etc.) are applied as base parameters. Treatment-specific overrides from `treatments.yaml` are merged on top at market start.
+### Link prefix uses position, not name
+
+The `T{n}` in `?LAB=T{n}_P{m}` is the **1-based position** of the treatment in `treatments.yaml` (validated as digits in `back/api/lab_auth.py`). The `name` field is only a display label in the admin dashboard and in `parameter_history.json`. Changing `name: Low` to `name: xyz` does **not** change the link — it is still `?LAB=T1_P1`.
+
+### Base parameters vs treatment overrides
+
+- **Admin dashboard Config tab** sets the base parameters applied to every market (trading duration, number of markets, lot sizes, etc.).
+- **`treatments.yaml`** defines per-treatment overrides. When a participant joins via `?LAB=TN_PM`, the treatment at position `N` is merged on top of the base settings at market start.
+
+### Editing treatments from the admin panel
+
+The admin dashboard Config tab includes a **Treatment Sequence** section (`front/src/components/market/admin/ConfigTab.vue`) that reads and writes `back/config/treatments.yaml` directly:
+
+- **Load Treatments** fetches the current file.
+- **Save Treatments** writes edits back.
+
+The YAML file and the UI editor share the same source of truth — either can be used.
 
 ## Log File Naming
 
@@ -175,9 +191,11 @@ for ts, e in data.items():
 
 ## Admin Workflow
 
+Admin dashboard: `https://london-trader.web.app/admin` (log in with the admin password). If you are currently signed in as a participant, go to `/logout` first.
+
 ### Lab mode
-1. Configure treatments in `back/config/treatments.yaml`
-2. Set base parameters via admin panel (trading duration, number of markets, etc.)
+1. Configure treatments in `back/config/treatments.yaml` (or via the Treatment Sequence section in the admin Config tab)
+2. Set base parameters via admin panel Config tab (trading duration, number of markets, etc.)
 3. Experimenter assigns links to participants in person. the platform does not manage link distribution
 4. Participants open `london-trader.web.app?LAB=T{treatment}_P{participant}` to consent to onboarding to trading
 5. After experiment: download logs + `parameter_history.json` via admin panel
