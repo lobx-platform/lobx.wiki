@@ -217,4 +217,6 @@ The parameters used in a specific experiment are saved in /data/experiment_logs_
 
 
 # Platform Instructions
-??This will be placed in a markup file—Alessio doing it??
+Changes in the structure of the instruction pages requires to amend the following files located in the front end directory:
+UserLanding.vue, navigation.js, index.js, guards.js. Given the existing structure, content of the instructions can be changed through the *.vue files in front/src/components/pages/. 
+
