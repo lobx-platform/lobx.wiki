@@ -58,7 +58,7 @@ To logout use
 https://london-trader.web.app/logout
 <br>
 
-To reset an experiment, i.e. the market count in a session to zero, click Reset Experiment in the Admin Dashboard. 
+To reset an experiment, i.e. reset the market count in a session to zero, click Reset Experiment in the Admin Dashboard. 
 
 
 ## Link Format
