@@ -9,6 +9,10 @@ LOBX supports two authentication modes for experiments:
 | **Lab** | In-person experiments (e.g., Udine) | `london-trader.web.app?LAB=T1_P1` |
 | **Prolific** | Online recruitment | `london-trader.web.app?PROLIFIC_PID=xxx&STUDY_ID=yyy&SESSION_ID=zzz&TREATMENT=0` |
 
+
+[[Lab Session Flow Diagram]]
+
+
 ## Lab Session Flow
 
 ```mermaid
