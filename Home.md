@@ -11,7 +11,7 @@ LOBX supports two authentication modes for experiments:
 
 
 [[Lab Session Flow]]
-## Basic Commands
+## Basic Commands for Lab Experiments
 
 To run use https://london-trader.web.app/?LAB=T1_P1
 
