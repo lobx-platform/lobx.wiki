@@ -47,6 +47,20 @@ sequenceDiagram
 
 The experimenter controls assignment. The platform only parses the link and records data. No token generation, no link management, no state to get out of sync.
 
+## Basic Commands
+
+To run use https://london-trader.web.app/?LAB=T1_P1
+
+and different digits based on Treatment and Participant, e.g. T1_P2. 
+<br>
+
+To logout use
+https://london-trader.web.app/logout
+<br>
+
+To reset an experiment, i.e. the market count in a session to zero, click Reset Experiment in the Admin Dashboard. 
+
+
 ## Link Format
 
 ### Lab links
