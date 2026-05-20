@@ -28,6 +28,7 @@ Required GitHub Secrets:
 - `SERVER_SSH_PASSPHRASE`
 - `FIREBASE_SERVICE_ACCOUNT`
 - `TURNSTILE_SECRET_KEY`
+- `NGROK_AUTHTOKEN`
 
 ## Durham Server Runtime Requirements
 
@@ -53,6 +54,7 @@ Required `.env` entries on the server:
 - `FIREBASE_MEASUREMENT_ID`
 - `OPENROUTER_API_KEY`
 - `TURNSTILE_SECRET_KEY`
+- `NGROK_AUTHTOKEN`
 - `NGROK_AUTHTOKEN`
 - `NGROK_DOMAIN` optional, defaults to `dthinkr.ngrok.app`
 
