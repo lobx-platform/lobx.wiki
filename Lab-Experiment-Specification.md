@@ -1,5 +1,7 @@
 # Lab Experiment Specification
 
+Related deployment handover notes: [[Deployment CICD]]
+
 ## Overview
 
 LOBX supports two authentication modes for experiments:
@@ -8,6 +10,24 @@ LOBX supports two authentication modes for experiments:
 |------|----------|-------------|
 | **Lab** | In-person experiments (e.g., Udine) | `london-trader.web.app?LAB=T1_P1` |
 | **Prolific** | Online recruitment | `london-trader.web.app?PROLIFIC_PID=xxx&STUDY_ID=yyy&SESSION_ID=zzz&TREATMENT=0` |
+
+## Basic Commands for Lab Experiments
+
+To run a lab participant session, use:
+
+```text
+https://london-trader.web.app/?LAB=T1_P1
+```
+
+Change the treatment and participant digits as needed, for example `T1_P2`.
+
+To log out:
+
+```text
+https://london-trader.web.app/logout
+```
+
+To reset an experiment and set the market count in a session back to zero, use **Reset Experiment** in the admin dashboard.
 
 ## Lab Session Flow
 
@@ -91,7 +111,23 @@ treatments:
 
 Mapping: `T1` in links to index 0 to `Low`, `T2` to index 1 to `High`.
 
-Admin panel settings (trading duration, number of markets, etc.) are applied as base parameters. Treatment-specific overrides from `treatments.yaml` are merged on top at market start.
+### Link prefix uses position, not name
+
+The `T{n}` in `?LAB=T{n}_P{m}` is the **1-based position** of the treatment in `treatments.yaml` (validated as digits in `back/api/lab_auth.py`). The `name` field is only a display label in the admin dashboard and in `parameter_history.json`. Changing `name: Low` to `name: xyz` does **not** change the link; it is still `?LAB=T1_P1`.
+
+### Base Parameters vs Treatment Overrides
+
+- **Admin dashboard Config tab** sets the base parameters applied to every market, such as trading duration, number of markets, and lot sizes.
+- **`treatments.yaml`** defines per-treatment overrides. When a participant joins via `?LAB=TN_PM`, the treatment at position `N` is merged on top of the base settings at market start.
+
+### Editing Treatments from the Admin Panel
+
+The admin dashboard Config tab includes a **Treatment Sequence** section (`front/src/components/market/admin/ConfigTab.vue`) that reads and writes `back/config/treatments.yaml` directly:
+
+- **Load Treatments** fetches the current file.
+- **Save Treatments** writes edits back.
+
+The YAML file and the UI editor share the same source of truth; either can be used.
 
 ## Log File Naming
 
@@ -175,9 +211,11 @@ for ts, e in data.items():
 
 ## Admin Workflow
 
+Admin dashboard: `https://london-trader.web.app/admin` (log in with the admin password). If you are currently signed in as a participant, go to `/logout` first.
+
 ### Lab mode
-1. Configure treatments in `back/config/treatments.yaml`
-2. Set base parameters via admin panel (trading duration, number of markets, etc.)
+1. Configure treatments in `back/config/treatments.yaml` or via the Treatment Sequence section in the admin Config tab
+2. Set base parameters via the admin panel Config tab (trading duration, number of markets, etc.)
 3. Experimenter assigns links to participants in person. the platform does not manage link distribution
 4. Participants open `london-trader.web.app?LAB=T{treatment}_P{participant}` to consent to onboarding to trading
 5. After experiment: download logs + `parameter_history.json` via admin panel
@@ -196,3 +234,41 @@ Between experiment runs (e.g., morning vs afternoon session), use the admin pane
 It does **not** clear:
 - Log files (they accumulate with unique timestamps)
 - `parameter_history.json` (append-only)
+
+## PnL Calculation
+
+The PnL calculation function is in `back/utils/logfiles_analysis.py`.
+
+It computes realized PnL from closed trades as:
+
+```text
+sum(prices_sell) - sum(prices_buy)
+```
+
+Then it marks any unmatched position to the latest market with a liquidity adjustment:
+
+- `num_buy == num_sell`: fully flat, no extra adjustment
+- `num_buy > num_sell`: net long leftover units, assumes closing them by selling at the last best bid minus 2
+- `num_sell > num_buy`: net short leftover units, assumes closing them by buying at the last best ask plus 2
+
+The hard-coded `2` can be changed to another value.
+
+## Parameter Defaults
+
+Parameter default values as they appear in the admin dashboard are defined in `back/core/data_models.py`.
+
+The parameters used in a specific experiment are saved under the experiment logs parameters directory. Historical notes mention `data/experiment_logs_20260401/parameters/base_settings.json`; confirm the exact run directory for each experiment before analysis.
+
+## Platform Instructions
+
+To change the main instructions on the welcome page, edit `front/public/instructions/instructions.md`.
+
+Changes to the structure of the instruction pages require frontend route/session updates in files such as:
+
+- `UserLanding.vue`
+- `navigation.js`
+- `index.js`
+- `guards.js`
+- `session.js`
+
+Given the current structure, content for instruction pages other than the main welcome instructions is edited in the relevant `*.vue` files under `front/src/components/pages/`.
