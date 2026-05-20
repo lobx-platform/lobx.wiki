@@ -103,17 +103,17 @@ Treatments are defined in `back/config/treatments.yaml`:
 
 ```yaml
 treatments:
-- name: Low
+- name: "1"
   informed_trade_intensity: 0.36
-- name: High
+- name: "2"
   informed_trade_intensity: 0.69
 ```
 
-Mapping: `T1` in links to index 0 to `Low`, `T2` to index 1 to `High`.
+Mapping: `T1` in links to index 0 to treatment name `"1"`, `T2` to index 1 to treatment name `"2"`.
 
 ### Link prefix uses position, not name
 
-The `T{n}` in `?LAB=T{n}_P{m}` is the **1-based position** of the treatment in `treatments.yaml` (validated as digits in `back/api/lab_auth.py`). The `name` field is only a display label in the admin dashboard and in `parameter_history.json`. Changing `name: Low` to `name: xyz` does **not** change the link; it is still `?LAB=T1_P1`.
+The `T{n}` in `?LAB=T{n}_P{m}` is the **1-based position** of the treatment in `treatments.yaml` (validated as digits in `back/api/lab_auth.py`). The `name` field is only a display label in the admin dashboard and in `parameter_history.json`. Changing `name: "1"` to `name: "Low"` does **not** change the link; it is still `?LAB=T1_P1`.
 
 ### Base Parameters vs Treatment Overrides
 
@@ -139,7 +139,7 @@ T{treatment_group}_M{market_index}_{unix_timestamp}.log
 
 | Component | Description | Example |
 |-----------|-------------|---------|
-| `T{n}` | Treatment group (0-indexed) | `T0` = first treatment (Low) |
+| `T{n}` | Treatment group (0-indexed) | `T0` = first treatment |
 | `M{n}` | Market index within sequence | `M0` = first market |
 | `{unix_timestamp}` | Epoch seconds at market start | `1775749397` |
 
@@ -167,10 +167,10 @@ Located at `back/logs/parameters/parameter_history.json`. Every market start is 
 {
   "2026-04-09T16:43:17.084684": {
     "source": "market_start",
-    "market_id": "T1_M0_1775749397",
-    "session_id": "T1_M0",
-    "participants": ["LAB_T2_P1"],
-    "treatment_name": "Low",
+    "market_id": "T0_M0_1775749397",
+    "session_id": "T0_M0",
+    "participants": ["LAB_T1_P1"],
+    "treatment_name": "1",
     "treatment_index": 0,
     "parameters": { ... }
   }
@@ -183,7 +183,7 @@ Located at `back/logs/parameters/parameter_history.json`. Every market start is 
 | `session_id` | Groups markets in the same sequence |
 | `participants` | List of usernames in this market |
 | `treatment_name` | Human-readable treatment name from `treatments.yaml` |
-| `treatment_index` | 0-based treatment index |
+| `treatment_index` | 0-based treatment index actually applied to the market |
 | `parameters` | Full parameter snapshot used for this market |
 
 ### Traceability chain
@@ -192,7 +192,7 @@ Located at `back/logs/parameters/parameter_history.json`. Every market start is 
 Link (?LAB=T1_P1)
   to username: LAB_T1_P1
     to log file: T0_M0_{timestamp}.log
-      to parameter_history.json: market_id, participants, treatment_name
+      to parameter_history.json: market_id, participants, treatment_index, treatment_name
 ```
 
 To reconstruct which participant was in which market with which treatment:
@@ -239,7 +239,7 @@ It does **not** clear:
 
 The PnL calculation function is in `back/utils/logfiles_analysis.py`.
 
-It computes realized PnL from closed trades as:
+For raw log analysis, it computes realized PnL from closed trades as:
 
 ```text
 sum(prices_sell) - sum(prices_buy)
@@ -252,6 +252,8 @@ Then it marks any unmatched position to the latest market with a liquidity adjus
 - `num_sell > num_buy`: net short leftover units, assumes closing them by buying at the last best ask plus 2
 
 The hard-coded `2` can be changed to another value.
+
+For participants with a non-zero goal, the final goal-adjusted metrics also use `calculate_vwap_reward` in the same file. That calculation uses the participant's completed trades, VWAP, latest mid price, target prices `110`/`90`, and incomplete-goal penalty multipliers `1.5` for buys and `0.5` for sells. In other words, raw PnL and goal-adjusted reward/PnL are related but not identical.
 
 ## Parameter Defaults
 

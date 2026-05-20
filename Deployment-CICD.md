@@ -18,7 +18,7 @@ This page describes the current deployment path without storing secrets. Keep re
 3. `deploy-backend` SSHes into the Durham server using GitHub Secrets and runs `/root/trading_platform/deploy.sh`.
 4. `deploy-frontend` builds the Vue frontend with the public backend URLs and deploys to Firebase Hosting.
 
-Required GitHub Secrets:
+GitHub Secrets used by the current workflow:
 
 - `DOCKERHUB_USERNAME`
 - `DOCKERHUB_TOKEN`
@@ -27,6 +27,7 @@ Required GitHub Secrets:
 - `SERVER_SSH_KEY`
 - `SERVER_SSH_PASSPHRASE`
 - `FIREBASE_SERVICE_ACCOUNT`
+- `ADMIN_PASSWORD`
 - `TURNSTILE_SECRET_KEY`
 - `NGROK_AUTHTOKEN` preferred for new deployments
 - `NGROK_YML` legacy fallback while migrating existing deployments
@@ -44,8 +45,9 @@ Required local files on the server:
 
 Use `.env.example` as the non-secret template for expected environment variables.
 
-Required `.env` entries on the server:
+Expected `.env` entries on the server:
 
+- `ADMIN_PASSWORD`
 - `FIREBASE_API_KEY`
 - `FIREBASE_AUTH_DOMAIN`
 - `FIREBASE_PROJECT_ID`
@@ -57,6 +59,8 @@ Required `.env` entries on the server:
 - `TURNSTILE_SECRET_KEY`
 - `NGROK_AUTHTOKEN`
 - `NGROK_DOMAIN` optional, defaults to `dthinkr.ngrok.app`
+
+`deploy.sh` fails early if `ADMIN_PASSWORD` or `NGROK_AUTHTOKEN` is missing. `docker-compose.server.yml` also passes `ADMIN_PASSWORD` into the backend container because the backend reads the admin password from the process environment.
 
 ## Manual Server Deploy
 
@@ -95,7 +99,7 @@ If Durham blocks GitHub-hosted runner SSH access, the likely fixes are:
 - Confirm at least two maintainers have access to GitHub Secrets.
 - Rotate any token that has ever appeared in committed files or meeting notes.
 - Confirm `/root/trading_platform/deploy.sh` is the repo version and executable.
-- Confirm server `.env` has `NGROK_AUTHTOKEN` and no real secrets are committed.
+- Confirm server `.env` has `ADMIN_PASSWORD` and `NGROK_AUTHTOKEN`, and no real secrets are committed.
 - Confirm Firebase service account JSON exists only on the server and in GitHub Secrets.
 - Run a manual `workflow_dispatch` deploy before the next live lab session.
 - Verify `https://dthinkr.ngrok.app` health from outside Durham.
