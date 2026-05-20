@@ -28,7 +28,8 @@ Required GitHub Secrets:
 - `SERVER_SSH_PASSPHRASE`
 - `FIREBASE_SERVICE_ACCOUNT`
 - `TURNSTILE_SECRET_KEY`
-- `NGROK_AUTHTOKEN`
+- `NGROK_AUTHTOKEN` preferred for new deployments
+- `NGROK_YML` legacy fallback while migrating existing deployments
 
 ## Durham Server Runtime Requirements
 
@@ -54,7 +55,6 @@ Required `.env` entries on the server:
 - `FIREBASE_MEASUREMENT_ID`
 - `OPENROUTER_API_KEY`
 - `TURNSTILE_SECRET_KEY`
-- `NGROK_AUTHTOKEN`
 - `NGROK_AUTHTOKEN`
 - `NGROK_DOMAIN` optional, defaults to `dthinkr.ngrok.app`
 
@@ -101,4 +101,3 @@ If Durham blocks GitHub-hosted runner SSH access, the likely fixes are:
 - Verify `https://dthinkr.ngrok.app` health from outside Durham.
 - Verify Firebase frontend can connect to both HTTPS and WSS backend endpoints.
 - Document Durham's final VPN/firewall policy once they confirm it.
-
