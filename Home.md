@@ -1,5 +1,7 @@
 # Lab Experiment Specification
 
+Deployment handover notes: [[Deployment CICD]]
+
 ## Overview
 
 LOBX supports two authentication modes for experiments:
@@ -223,4 +225,3 @@ Changes in the structure of the instruction pages requires to amend the followin
 UserLanding.vue, navigation.js, index.js, guards.js, session.js. 
 
 Given the existing structure, content of the instructions other than the main instructions (Welcome Page) requires changing the content in the *.vue files in front/src/components/pages/. 
-
