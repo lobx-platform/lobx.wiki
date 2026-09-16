@@ -146,6 +146,6 @@ The new Firebase project will normally have a different `web.app` URL.
 - Required IAM roles: [ADD]
 - Billing status/account: [ADD]
 - Custom domains: none / [ADD]
-- Confirm Firebase is used only for Hosting: [TO VERIFY]
+- Firebase use: Currently used only for frontend Hosting. Backend Firebase environment variables and the firebase-service-account.json requirement appear to be legacy configuration and are scheduled for cleanup.
 
 No private keys, passwords, tokens or service-account JSON files should be stored in this Wiki.
