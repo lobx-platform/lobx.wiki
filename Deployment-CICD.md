@@ -146,9 +146,9 @@ The new Firebase project will normally have a different `web.app` URL.
 
 - Project name: `london-trader`
 - Project ID: `london-trader`
-- Project number: [insert]
+- Project number: 762286058189
 - Firebase Hosting URL: `https://london-trader.web.app`
-- Firebase Hosting site ID: [insert]
+- Firebase Hosting site ID: london-trader
 
 ### Ownership
 
@@ -157,18 +157,23 @@ The new Firebase project will normally have a different `web.app` URL.
 ### GitHub deployment
 
 - GitHub Secret used for Firebase deployment: `FIREBASE_SERVICE_ACCOUNT`
-- Deployment service-account email: [insert]
-- Service-account IAM roles: [insert]
+- Deployment service-account email: `github-action-775080788@london-trader.iam.gserviceaccount.com`
+- Service-account IAM roles currently visible: 
+  - API Keys Viewer
+  - Cloud Functions Developer
+  - Cloud Run Viewer
+  - Firebase Authentication Admin
+  - Firebase Hosting Admin
 
 ### Billing
 
-- Billing enabled: [insert yes/no]
-- Billing account name/ID: [insert]
-- Billing account controlled by: [insert]
+- Billing enabled: No
+- Billing account name/ID: N/A
+- Billing account controlled by: N/A
 
 ### Domains
 
-- Custom domain(s): [insert, or "None"]
+- Custom domain(s): None
 
 ### Firebase services currently used
 
