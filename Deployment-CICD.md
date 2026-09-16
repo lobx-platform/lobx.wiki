@@ -105,3 +105,47 @@ If Durham blocks GitHub-hosted runner SSH access, the likely fixes are:
 - Verify `https://dthinkr.ngrok.app` health from outside Durham.
 - Verify Firebase frontend can connect to both HTTPS and WSS backend endpoints.
 - Document Durham's final VPN/firewall policy once they confirm it.
+
+
+## Firebase Recovery / Rebuild Notes
+
+Firebase currently hosts the participant-facing frontend.
+
+### Current setup
+
+- Google Cloud / Firebase project ID: `london-trader`
+- Hosting URL: `https://london-trader.web.app`
+- Frontend source: `front/`
+- Deployment workflow: `.github/workflows/docker-build-push.yml`
+- GitHub Actions deploys to Firebase Hosting using:
+  - `projectId: london-trader`
+  - `channelId: live`
+  - `entryPoint: ./front`
+- Deployment credential is stored in GitHub Secrets as:
+  `FIREBASE_SERVICE_ACCOUNT`
+
+### Recovery if the existing Firebase project becomes unavailable
+
+Do not back up or store the existing private service-account credentials.
+
+Instead:
+
+1. Create a new Google Cloud / Firebase project.
+2. Enable Firebase Hosting.
+3. Create a new service account for GitHub Actions with the required IAM roles.
+4. Generate new credentials for that service account.
+5. Replace the GitHub Secret `FIREBASE_SERVICE_ACCOUNT`.
+6. Change `projectId` in the deployment workflow to the new project ID.
+7. Redeploy the frontend through GitHub Actions.
+
+The new Firebase project will normally have a different `web.app` URL.
+
+### Information to retain
+
+- GitHub Actions service-account email: [ADD]
+- Required IAM roles: [ADD]
+- Billing status/account: [ADD]
+- Custom domains: none / [ADD]
+- Confirm Firebase is used only for Hosting: [TO VERIFY]
+
+No private keys, passwords, tokens or service-account JSON files should be stored in this Wiki.
