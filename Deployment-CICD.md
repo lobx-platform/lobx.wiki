@@ -142,10 +142,43 @@ The new Firebase project will normally have a different `web.app` URL.
 
 ### Information to retain
 
-- GitHub Actions service-account email: [ADD]
-- Required IAM roles: [ADD]
-- Billing status/account: [ADD]
-- Custom domains: none / [ADD]
+## Google Cloud / Firebase Recovery Information
+
+- Project name: `london-trader`
+- Project ID: `london-trader`
+- Project number: [insert]
+- Firebase Hosting URL: `https://london-trader.web.app`
+- Firebase Hosting site ID: [insert]
+
+### Ownership
+
+- Owners: `venvoooo@gmail.com`   `asancetta@gmail.com`
+
+### GitHub deployment
+
+- GitHub Secret used for Firebase deployment: `FIREBASE_SERVICE_ACCOUNT`
+- Deployment service-account email: [insert]
+- Service-account IAM roles: [insert]
+
+### Billing
+
+- Billing enabled: [insert yes/no]
+- Billing account name/ID: [insert]
+- Billing account controlled by: [insert]
+
+### Domains
+
+- Custom domain(s): [insert, or "None"]
+
+### Firebase services currently used
+
+- Firebase Hosting: Yes
+- Authentication: No
+- Firestore: No
+- Realtime Database: No
+- Storage: No
+- Functions: No
+
 - Firebase use: Currently used only for frontend Hosting. Backend Firebase environment variables and the firebase-service-account.json requirement appear to be legacy configuration and are scheduled for cleanup.
 
 No private keys, passwords, tokens or service-account JSON files should be stored in this Wiki.
