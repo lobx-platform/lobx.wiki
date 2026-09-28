@@ -97,6 +97,33 @@ Links are constructed directly by the experimenter. No platform-side generation 
 - `PROLIFIC_PID` is assigned by Prolific and serves as the unique participant identifier.
 - `TREATMENT` (optional) assigns a treatment group (0-indexed).
 
+## Participant Count
+
+**There is no participant-count field.** The number of people a market waits for is the length of
+**Predefined Goals** in the admin dashboard Config tab. Enter one comma-separated integer per
+participant:
+
+| Predefined Goals | Market waits for | Meaning |
+|---|---|---|
+| `0` | 1 participant | one trader, no directional goal |
+| `0,0` | 2 participants | two traders, neither with a goal |
+| `60,-60` | 2 participants | one must buy 60, the other must sell 60 |
+| `0,0,0` | 3 participants | three traders, no goals |
+
+Participants in the same treatment share a waiting room keyed `T{treatment}_M{market}`, and the
+market starts once the number who have clicked ready reaches that length
+(`back/core/session_manager.py`, `required = len(params.predefined_goals)`). Joining is not enough
+on its own — each participant must be ready.
+
+### Which participant gets which goal
+
+Lab links map by the `P` number: `P1` takes the first goal, `P2` the second, and so on.
+
+With **Allow Random Goal Assignment** on (the default), each market draws a fresh random
+permutation of the goal list before that mapping is applied. The *set* of goals in a market is
+therefore fixed by Predefined Goals, but who receives which one varies market to market. Turn the
+setting off to pin `P1` to the first goal every time.
+
 ## Treatment Configuration
 
 Treatments are defined in `back/config/treatments.yaml`:
@@ -260,6 +287,24 @@ For participants with a non-zero goal, the final goal-adjusted metrics also use 
 Parameter default values as they appear in the admin dashboard are defined in `back/core/data_models.py`.
 
 The parameters used in a specific experiment are saved under the experiment logs parameters directory. Historical notes mention `data/experiment_logs_20260401/parameters/base_settings.json`; confirm the exact run directory for each experiment before analysis.
+
+## Where Things Live in the Code
+
+Start here when something does not behave as expected.
+
+| Area | File | What it does |
+|---|---|---|
+| Admin parameters | `back/core/data_models.py` | every Config tab field and its default, including `predefined_goals` |
+| Waiting room, market start | `back/core/session_manager.py` | how many participants a market needs, goal assignment, ready tracking |
+| Market state served to the browser | `back/api/routes/trading.py` | reports the expected participant count to the frontend |
+| Lab link parsing | `back/api/lab_auth.py` | reads `?LAB=T{n}_P{m}` and validates it |
+| Admin Config tab | `front/src/components/market/admin/ConfigTab.vue` | the settings UI and the treatment editor |
+| Waiting room, browser side | `front/src/store/trader.js` | `expectedHumanTraders` and the waiting state |
+| PnL and log analysis | `back/utils/logfiles_analysis.py` | see [PnL Calculation](#pnl-calculation) |
+
+**A market that never starts** is almost always a mismatch between the number of participants who
+are ready and the length of Predefined Goals. Check that first — it costs nothing and it is the
+usual cause.
 
 ## Platform Instructions
 

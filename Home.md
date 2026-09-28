@@ -4,7 +4,7 @@ This wiki is the handover index for the LOBX trading platform. Keep operational 
 
 ## Core Pages
 
-- [[Lab Experiment Specification]]: lab and Prolific link formats, treatment configuration, log naming, traceability, admin workflow, reset behavior, PnL notes, and instruction-editing notes.
+- [[Lab Experiment Specification]]: lab and Prolific link formats, participant count and goal assignment, treatment configuration, log naming, traceability, admin workflow, reset behavior, PnL notes, a code map for troubleshooting, and instruction-editing notes.
 - [[Deployment CICD]]: GitHub Actions, Durham server deployment, required secrets, VPN/firewall notes, and handover checklist.
 
 ## Quick Links
